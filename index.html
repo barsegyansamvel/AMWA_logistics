@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMWA · Панель логиста / 物流工作台</title>
+<style>
+:root{--ink:#1d1930;--muted:#6d6689;--purple:#5929b7;--nav:#2a1466;--canvas:#f5f3fa;--line:#e4def0;--amber:#ffa719;--green:#108354;--red:#c92e37;--yellow:#985b06}
+*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:15px/1.42 system-ui,"Noto Sans CJK SC",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #9361ec;outline-offset:3px}h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,2.1vw,32px);line-height:1.16;letter-spacing:-.025em}h2{font-size:17px;margin-bottom:12px}h3{font-size:15px}small,.sub{color:var(--muted)}.sub{margin-top:5px}.zh{font-weight:inherit}.sub .zh{white-space:normal}.slash{opacity:.55}
+#sidebar{width:242px;background:var(--nav);color:#e0d5f6;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;padding:17px 15px 20px;overflow:auto}.logo{width:172px;display:block;margin:0 6px 26px}.nav{display:grid;gap:6px}.nav button{display:flex;align-items:center;text-align:left;gap:10px;width:100%;border:0;border-radius:11px;background:transparent;color:inherit;padding:11px 12px;line-height:1.26;min-height:44px}.nav button:enabled:hover{background:#452181}.nav button.active{background:var(--purple);color:white;font-weight:650}.nav i{display:block;width:18px;height:18px;background:#503b92;border-radius:5px;flex-shrink:0}.nav .active i{background:var(--amber)}.count{margin-left:auto;background:var(--amber);color:var(--nav);border-radius:20px;padding:0 7px;font-size:13px;font-weight:750}.profile{margin-top:auto;border-top:1px solid #5b4596;display:flex;align-items:center;gap:11px;padding:13px 10px 0}.profile small{color:#c3b4e7}.avatar{background:var(--amber);border-radius:50%;color:var(--nav);width:38px;height:38px;display:grid;place-items:center;font-weight:750;flex:none}
+main{margin-left:242px;padding:25px 27px 35px}.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--purple);border:1px solid transparent;color:white;padding:10px 15px;border-radius:11px;font-weight:650;line-height:1.3;text-align:center}.heading>.btn{flex-shrink:0;max-width:42%}.btn:hover:not(:disabled){filter:brightness(.93)}.btn:disabled{opacity:.52}.gold{background:var(--amber);color:var(--nav)}.soft{background:#eee8fa;color:var(--purple)}.plain{background:white;color:var(--purple);border-color:var(--line)}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:17px}.box{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}.stat{min-height:106px}.stat>div:first-child{color:var(--muted);font-size:14px}.stat strong{font-size:34px;display:block;line-height:1.12;letter-spacing:-.04em;margin:3px 0 5px}.stat strong small{font-size:17px;color:inherit;letter-spacing:0}.stat small,.badge{font-weight:650}.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}.purple{color:var(--purple)}
+.dashboard{display:grid;grid-template-columns:minmax(0,2.13fr) minmax(0,1fr);gap:15px}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left}th{font-size:12px;text-transform:uppercase;letter-spacing:.025em;color:var(--muted);padding:0 9px 10px;border-bottom:1px solid #dcd5e9}td{padding:14px 9px;border-bottom:1px solid #ede8f5;line-height:1.28}.requests td{height:67px}.requests tr[data-id]{cursor:pointer}.requests tr[data-id]:hover{background:#f8f5fd}.idlink{color:inherit;font-weight:750;border:0;background:none;padding:0;white-space:nowrap}.progress{display:block;height:7px;width:79px;max-width:100%;background:#eae5f5;border-radius:12px;margin-bottom:4px}.progress span{height:100%;display:block;background:var(--purple);border-radius:inherit}.badge{display:inline-block;border-radius:20px;padding:5px 10px;font-size:12px}.badge.green{background:#e0f3ea}.badge.red{background:#fce7e7}.badge.yellow{background:#fbefd5}.badge.purple{background:#ede8fa}.notice{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid #ede8f5;line-height:1.35}.notice:last-child{border-bottom:0}.notice i{width:9px;height:9px;background:currentColor;border-radius:50%;margin-top:6px;flex:none}.notice button{text-align:left;padding:0;border:0;background:none;color:inherit}.notice button:hover strong{text-decoration:underline}
+.selector{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px;color:var(--muted)}select,input,textarea{border:1px solid #dcd3ec;border-radius:8px;background:#fff;color:var(--ink);padding:8px 10px;min-width:0}textarea{width:100%;resize:vertical}.vehicle{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0,1.4fr);gap:15px}.stack{display:grid;gap:14px;align-content:start}.cardtitle{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px}.cardtitle h2{margin-bottom:0}.link{border:0;background:none;padding:0;color:var(--purple);font-size:13px;text-align:left}.link:hover{text-decoration:underline}.specrow{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid #ede8f5}.specrow:last-child{border:0}.specrow span:first-child{color:var(--muted)}.specrow strong{text-align:right;overflow-wrap:anywhere}.checkrow{display:flex;align-items:center;gap:10px;padding:6px 0}.checkrow input{appearance:none;display:grid;place-items:center;width:18px;height:18px;border:1px solid #aeb8b2;border-radius:50%;padding:0;margin:0;flex:none;cursor:pointer}.checkrow input:checked{background:#199c69;border-color:#199c69}.checkrow input:checked:after{content:"✓";color:white;font-size:12px}.docgrid{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:14px}.docbuttons{display:grid;gap:7px;margin-bottom:10px}.docbuttons button{background:white;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;color:var(--ink);padding:9px 10px}.docbuttons button.current{background:#eee8fa;border-color:#7445ce}.paper{min-height:510px;border:1px solid #d7cce9;border-radius:8px;padding:13px;box-shadow:0 3px 11px #2a146613;overflow-wrap:anywhere}.paper h3{text-align:center;text-transform:uppercase;margin-bottom:11px}.papergrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.field{border:1px solid #e0d8ef;border-radius:5px;padding:6px 8px;line-height:1.3}.field small{display:block;margin-bottom:4px}.field.full{grid-column:1/-1}mark{background:#fff0c8;color:inherit;border-radius:3px;padding:0 2px}
+.receipt{display:grid;grid-template-columns:minmax(220px,.55fr) minmax(0,1.45fr);gap:20px;align-items:start}.phone{border:9px solid #17102d;border-radius:27px;background:var(--canvas);overflow:hidden;box-shadow:0 8px 24px #2a14662b}.phonehead{padding:14px;background:var(--nav);color:white}.phonehead small{color:#dfd3f8}.phonebody{padding:12px}.phonebody h2{font-size:14px}.phonebody .btn{width:100%;margin-top:12px}.minirow{display:flex;justify-content:space-between;align-items:center;gap:7px;background:white;border:1px solid var(--line);border-radius:9px;padding:7px;margin-bottom:6px;font-size:12px}.minirow input,.qty{width:65px;padding:4px 5px}.receipt .box{min-height:550px}.receipt h1{font-size:clamp(21px,1.85vw,29px)}.receipt th{font-size:11px}.receipt td{padding:11px 8px}.alert{display:flex;gap:10px;border:1px solid #f2b3b4;background:#fde9e9;color:#99242b;border-radius:11px;padding:12px;margin:12px 0 17px}.alert b{border-radius:50%;height:23px;width:23px;text-align:center;background:#cc3840;color:white;flex:none}.line-red{background:#fff5f5}.line-yellow{background:#fffaed}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.muted{color:var(--muted)}
+dialog{border:1px solid var(--line);border-radius:16px;width:min(620px,calc(100% - 25px));max-height:90vh;padding:21px;color:var(--ink);box-shadow:0 12px 50px #1d193044}dialog::backdrop{background:#21143c80}.dialoghead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}.dialoghead h2{margin:0}.close{border:0;background:#eee8fa;border-radius:8px;color:var(--nav);width:34px;height:34px;font-size:20px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.formgrid label{display:grid;gap:4px;font-size:13px}.formgrid .full{grid-column:1/-1}.edititems{display:grid;grid-template-columns:1fr 85px;gap:7px;margin:10px 0}.scroll{max-height:250px;overflow:auto}.photos{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.photos img,.photoadd{width:44px;height:39px;border-radius:7px;object-fit:cover}.photoadd{display:grid;place-items:center;background:white;border:1px dashed #9f82d3;color:var(--purple);cursor:pointer}.photoinput{position:absolute;width:1px;height:1px;opacity:0}.photoinput:focus-visible+.photoadd{outline:2px solid var(--purple)}#toast{position:fixed;bottom:18px;right:18px;background:var(--nav);color:white;padding:12px 17px;border-radius:10px;max-width:min(420px,90vw);z-index:5}
+@media(max-width:1150px){#sidebar{width:202px}main{margin-left:202px;padding:21px 19px}.dashboard{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}.docgrid{grid-template-columns:1fr}.docbuttons{grid-template-columns:1fr 1fr}.paper{min-height:0}.receipt{grid-template-columns:1fr}.receipt .phone{order:2}.phonebody{max-height:360px;overflow:auto}}@media(max-width:880px){.dashboard,.vehicle{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}}@media(max-width:620px){#sidebar{position:static;width:auto;padding:10px}.logo{width:115px;margin:0 2px 8px}.nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.nav button{font-size:12px;min-height:34px;padding:5px 7px}.nav i{width:10px;height:10px}.profile{font-size:12px;padding:6px 5px 0;margin-top:5px}.avatar{width:25px;height:25px}main{margin:0;padding:13px}.heading{flex-wrap:wrap}.heading>.btn{max-width:100%}.box{padding:12px}.cards{gap:7px}.stat strong{font-size:28px}.requests{min-width:510px}.reconcile{min-width:460px}}
+
+</style>
+</head>
+<body>
+<aside id="sidebar"></aside>
+<main id="main"></main>
+<dialog id="dialog"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+const main = document.querySelector('#main');
+const sidebar = document.querySelector('#sidebar');
+const dialog = document.querySelector('#dialog');
+const toast = document.querySelector('#toast');
+const storageKey = 'amwa-logistics-v1';
+const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+})[char]);
+const b = (ru, zh) => `${esc(ru)} <span class="slash">/</span> <span class="zh" lang="zh-Hans">${esc(zh)}</span>`;
+const text = (ru, zh) => `${ru} / ${zh}`;
+const button = (action, ru, zh, style = '', attrs = '') =>
+  `<button type="button" class="btn ${style}" data-action="${action}" ${attrs}>${b(ru,zh)}</button>`;
+const badge = ([ru,zh,color]) => `<span class="badge ${color}">${b(ru,zh)}</span>`;
+const equipment = [
+  ['Кабина с одним спальным местом','单卧铺驾驶室'],
+  ['Топливный бак 400 л','400 升燃油箱'],
+  ['Седельное устройство','牵引座'],
+  ['Комплект инструмента','工具套件'],
+  ['Запасное колесо','备胎'],
+  ['Домкрат','千斤顶'], ['Колёсный ключ','车轮扳手'], ['Знак аварийной остановки','三角警示牌'],
+  ['Огнетушитель','灭火器'], ['Аптечка','急救包'], ['Противооткатный упор','止轮器'], ['Буксирная проушина','拖车环']
+];
+const docNames = [['CMR','国际公路运输运单'],['Упаковочный лист','装箱单'],['Инвойс','商业发票'],['Сертификат соответствия','合格证书']];
+const docStates = {ready:['Готов','已就绪','green'],draft:['Черновик','草稿','yellow'],waiting:['Ожидает','待处理','purple']};
+const states = {
+  ok:['Без замечаний','无异常','green'], review:['Проверка','审核中','yellow'], gap:['Расхождение','有差异','red'],
+  filling:['Заполняется','填写中','purple'], closed:['Закрыта','已关闭','green']
+};
+const stages = [['Завод','工厂',24],['Граница','边境',55],['СВХ','临时仓库',80],['Таможня','海关',95],['Доставлен','已交付',100]];
+const rows = [
+  ['0412','HOWO TX 6×4',0,2,4,'ok'], ['0411','Shacman X3000',1,1,4,'review'],
+  ['0409','FAW J6P',0,0,2,'gap'], ['0408','Sitrak C7H',0,0,3,'filling'],
+  ['0405','HOWO TX 8×4',1,3,4,'ok'], ['0402','Shacman X3000',0,4,4,'closed']
+];
+function seed() {
+  const requests = rows.map(([number,model,dump,stage,ready,status]) => ({
+    id:'П-'+number, model, stage, status,
+    type: dump ? 'Самосвал' : 'Седельный тягач', typeZh: dump ? '自卸车' : '牵引车',
+    vin: number==='0412' ? 'LZZ1BLND7PD••••21' : '—',
+    engine: model.startsWith('HOWO') ? 'Sinotruk, 440 л. с. / Sinotruk，440 马力' : '',
+    emission: model.startsWith('HOWO') ? 'Евро-5 / 欧五' : '',
+    mass: model.startsWith('HOWO') ? '8950' : '',
+    factory: model.startsWith('HOWO') ? 'Sinotruk Trading Co., Ltd' : model.split(' ')[0],
+    from: model.startsWith('HOWO') ? 'Цзинань, КНР / 中国济南' : '',
+    to:'СВХ, Забайкальск / 后贝加尔斯克临时仓库',
+    confirmed:true, docs:docNames.map((_,i) => i<ready?'ready':i===ready?'draft':'waiting'),
+    items:equipment.map(([ru,zh],i)=>({key:String(i),ru,zh,expected:1,actual:number==='0409'&&i===3?0:i<5?1:null,checked:true})),
+    photos:[]
+  }));
+  requests[0].docs = ['ready','ready','draft','waiting'];
+  requests[0].validatedDocs = 4;
+  requests[2].items.splice(3,0,{key:'extra',ru:'Дополнительный топливный бак',zh:'额外燃油箱',expected:0,actual:1,checked:false});
+  return {requests, journal:[]};
+}
+let data;
+try { data = JSON.parse(localStorage.getItem(storageKey)) || seed(); } catch { data = seed(); }
+let selected = {vehicle:'П-0412',receipt:'П-0409'};
+let activeDoc = 0;
+let expanded = false;
+let timer;
+function save() {
+  try { localStorage.setItem(storageKey,JSON.stringify(data)); return true; }
+  catch {
+    notify('Хранилище браузера заполнено. Изменения действуют до перезагрузки','浏览器存储已满。修改在刷新前有效');
+    return false;
+  }
+}
+function notify(ru,zh) {
+  toast.textContent = text(ru,zh);
+  toast.hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(()=>toast.hidden=true,4500);
+}
+function getRoute() {
+  const [view,id] = location.hash.slice(1).split('/');
+  if (!['vehicle','receipt'].includes(view)) return 'dashboard';
+  if (id) {
+    try {
+      const decoded = decodeURIComponent(id);
+      if (data.requests.some(request=>request.id===decoded)) selected[view]=decoded;
+    } catch { /* Invalid links use the current selection. */ }
+  }
+  return view;
+}
+function go(view,id) {
+  if (id && view!=='dashboard') selected[view]=id;
+  const target = view==='dashboard'?'dashboard':view+'/'+encodeURIComponent(selected[view]);
+  if (location.hash.slice(1)===target) render();
+  else location.hash=target;
+}
+const current = view => data.requests.find(r=>r.id===selected[view]) || data.requests[0];
+function result(item) {
+  if (item.actual === null) return ['Не проверено','未核对','purple'];
+  if (item.actual > item.expected) return ['Лишняя деталь','多余部件','red'];
+  if (item.actual < item.expected) return ['Не хватает','缺少部件','yellow'];
+  return ['Совпало','一致','green'];
+}
+const gaps = r => r.items.filter(item=>item.actual!==null && item.actual!==item.expected);
+const allGaps = () => data.requests.reduce((sum,r)=>sum+gaps(r).length,0);
+function nav(view) {
+  const entries = [
+    ['dashboard','Панель','工作台'],['','Заявки на перегон','转运申请',12+data.requests.length-6],
+    ['vehicle','Карточки техники','车辆档案'],['','Документы','文件'],['receipt','Приёмка на СВХ','临时仓库验收'],
+    ['','Журнал расхождений','差异日志',1+allGaps()],['','Пользователи и роли','用户与角色']
+  ];
+  sidebar.innerHTML = `<img class="logo" src="data:image/png;base64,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" alt="AMWA Logistics Group">
+    <nav class="nav" aria-label="Навигация / 导航">${entries.map(([key,ru,zh,count])=>
+    `<button type="button" ${key?`data-view="${key}"`:'disabled'} ${key===view?'class="active" aria-current="page"':''}><i></i><span>${b(ru,zh)}</span>${count===undefined?'':`<span class="count">${count}</span>`}</button>`).join('')}</nav>
+    <div class="profile"><div class="avatar" aria-hidden="true">ЛО</div><div>${b('Логист','物流专员')}<br><small>${b('AMWA, Москва','AMWA，莫斯科')}</small></div></div>`;
+}
+const heading = (title,sub,action='') => `<header class="heading"><div><h1>${title}</h1>${sub?`<p class="sub">${sub}</p>`:''}</div>${action}</header>`;
+function dashboard() {
+  const date = new Date();
+  const day = lang => new Intl.DateTimeFormat(lang,{timeZone:'Europe/Moscow',day:'numeric',month:'long'}).format(date);
+  const metrics = [
+    ['Перегонов в пути','运输途中',12+data.requests.length-6,'+2 за неделю','本周新增 2','green'],
+    ['Документов на проверке','待审核文件',5+data.requests.slice(0,data.requests.length-6).filter(r=>r.docs.some(d=>d!=='ready')).length,'Ждут согласования','等待确认','yellow'],
+    ['Выявлено расхождений','发现差异',1+allGaps(),'До отправки с завода','工厂发货前','red'],
+    ['Оформление комплекта','文件整套耗时','18 <small>мин / 分钟</small>','Было ≈ 2 часа','原约 2 小时','green']
+  ];
+  const attention = [];
+  data.requests.forEach(r=>{
+    const issues=gaps(r);
+    if (!issues.length) return;
+    const entry=data.journal.findLast(record=>record.id===r.id);
+    const logged=entry && entry.signature===signature(r);
+    attention.push([r.id,issues.map(item=>item.ru).join(', ')+(logged?' · внесено в журнал':' · требуется сверка'),
+      issues.map(item=>item.zh).join('、')+(logged?' · 已登记':' · 待核对'),'red','receipt']);
+  });
+  const samples = [
+    ['П-0411','Упаковочный лист ждёт подтверждения логиста','装箱单等待物流专员确认','yellow'],
+    ['П-0408','Завод не загрузил фото комплектации','工厂尚未上传配置照片','yellow'],
+    ['П-0412','Документы сверены, можно к отправке','文件已核对，可以发运','green']
+  ].filter(([id])=>{
+    const r=data.requests.find(request=>request.id===id);
+    if (id==='П-0408') return !r.photos.length;
+    if (id==='П-0412') return !gaps(r).length && (r.validatedDocs===4 || r.docs.every(doc=>doc==='ready'));
+    return r.status==='review';
+  });
+  return heading(b('Панель логиста','物流工作台'),b(`Сегодня, ${day('ru')} · все перегоны компании`,`今天，${day('zh-CN')} · 公司全部转运`),button('new','+ Новая заявка на перегон','新建转运申请'))+
+    `<section class="cards">${metrics.map(([ru,zh,num,foot,footZh,color])=>`<article class="box stat"><div>${b(ru,zh)}</div><strong class="${color==='red'?'red':''}">${num}</strong><small class="${color}">${b(foot,footZh)}</small></article>`).join('')}</section>
+    <div class="dashboard"><section class="box"><h2>${b('Текущие заявки на перегон','当前转运申请')}</h2><div class="tablewrap"><table class="requests">
+    <thead><tr>${[['№','编号'],['Техника','车辆'],['Этап','阶段'],['Документы','文件'],['Статус','状态']].map(([ru,zh])=>`<th scope="col">${b(ru,zh)}</th>`).join('')}</tr></thead>
+    <tbody>${data.requests.map(r=>{
+      const [ru,zh,progress]=stages[r.stage];
+      const count = r.validatedDocs ?? r.docs.filter(d=>d==='ready').length;
+      return `<tr data-id="${r.id}"><td><button class="idlink" type="button">${r.id}</button></td><td>${esc(r.model)}<br><small>${b(r.type==='Седельный тягач'?'Тягач':r.type,r.typeZh)}</small></td>
+      <td><span class="progress"><span style="width:${progress}%"></span></span>${b(ru,zh)}</td><td>${b(`${count} из 4`,`${count} / 4`)}</td><td>${badge(gaps(r).length?states.gap:r.status==='gap'?states.review:states[r.status])}</td></tr>`;
+    }).join('')}</tbody></table></div></section>
+    <section class="box"><h2>${b('Требует внимания','需要关注')}</h2>${[...attention,...samples].map(([id,ru,zh,color,view='vehicle'])=>
+      `<div class="notice"><i class="${color}"></i><button type="button" data-view="${view}" data-request="${id}"><strong>${id}</strong> · ${b(ru,zh)}</button></div>`).join('')}</section></div>`;
+}
+function selector(view,r) {
+  return `<label class="selector">${b('Заявка','申请')} <select id="request-select" data-screen="${view}">${data.requests.map(req=>
+    `<option value="${req.id}" ${req.id===r.id?'selected':''}>${req.id} · ${esc(req.model)}</option>`).join('')}</select>${view==='vehicle'?button('open-receipt','К приёмке','前往验收','soft'):''}</label>`;
+}
+const mass = r => r.mass ? text(Number(r.mass).toLocaleString('ru-RU')+' кг',Number(r.mass).toLocaleString('ru-RU')+' 公斤') : '—';
+const field = (ru,zh,value,full=false) => `<div class="field ${full?'full':''}"><small>${b(ru,zh)}</small><mark>${esc(value||'—')}</mark></div>`;
+function documentPaper(r) {
+  const names = [['Международная товарно-транспортная накладная (CMR)','国际公路货物运输单 (CMR)'],...docNames.slice(1)];
+  const items = r.items.filter(i=>i.expected>0);
+  const cargo = text(`${r.model}, VIN ${r.vin}`,`${r.model}，车辆识别码 ${r.vin}`);
+  const details = activeDoc===0 ?
+    field('1. Отправитель','1. 发货人',r.factory)+field('2. Получатель','2. 收货人','ООО «АМВА», Россия / AMWA 有限责任公司，俄罗斯')+
+    field('4. Место погрузки','4. 装货地点',r.from)+field('3. Место разгрузки','3. 卸货地点',r.to)+
+    field('6–9. Описание груза','6–9. 货物描述',cargo)+field('11. Вес брутто','11. 毛重',mass(r))+
+    field('13. Указания отправителя','13. 发货人指示',text(`Комплектация по спецификации — ${items.length} позиций`,`按规格配置，共 ${items.length} 项`),true) :
+    field('Заявка','申请',r.id)+field('Завод','制造厂',r.factory)+field('Техника','车辆',cargo)+field('Масса','重量',mass(r))+
+    (activeDoc===1?items.map(item=>field(item.ru,item.zh,item.expected,true)).join(''):
+      field('Тип техники','车辆类型',text(r.type,r.typeZh))+field('Двигатель','发动机',r.engine)+field('Экологический класс','排放标准',r.emission));
+  return `<article class="paper"><h3>${b(...names[activeDoc])}</h3><div class="papergrid">${details}</div></article>`;
+}
+function vehicle(r) {
+  const fields = [['VIN','车辆识别码',r.vin],['Тип','类型',text(r.type,r.typeZh)],['Двигатель','发动机',r.engine],
+    ['Экологический класс','排放标准',r.emission],['Масса','重量',mass(r)]];
+  const items=r.items.filter(i=>i.expected>0);
+  return heading(b(`${r.model} — карточка техники`,`${r.model} — 车辆档案`),
+    b(`Заявка ${r.id} · ${r.confirmed?'данные внесены китайским заводом, подтверждены логистом':'данные ожидают подтверждения логиста'}`,
+      `申请 ${r.id} · ${r.confirmed?'数据由中国工厂录入，物流专员已确认':'数据待物流专员确认'}`),button('generate','Сформировать комплект','生成文件套件','gold'))+
+    selector('vehicle',r)+`<div class="vehicle"><div class="stack"><section class="box">
+    <div class="cardtitle"><h2>${b('Спецификация','规格')}</h2><button class="link" data-action="edit">${b('Изменить','编辑')}</button></div>
+    ${fields.map(([ru,zh,val])=>`<div class="specrow"><span>${b(ru,zh)}</span><strong>${esc(val||'—')}</strong></div>`).join('')}</section>
+    <section class="box"><h2>${b('Заявленная комплектация','申报配置')}</h2>${items.slice(0,expanded?items.length:5).map(item=>
+      `<label class="checkrow"><input type="checkbox" data-check="${item.key}" ${item.checked?'checked':''}><span>${b(item.ru,item.zh)} · ${item.expected}</span></label>`).join('')}
+      ${items.length>5?`<button class="link" data-action="expand">${expanded?b('Свернуть','收起'):b(`+ ${items.length-5} позиций`,`另有 ${items.length-5} 项`)}</button>`:''}</section></div>
+    <section class="box"><h2>${b('Комплект документов','文件套件')}</h2><div class="docgrid"><div><div class="docbuttons">${docNames.map(([ru,zh],i)=>
+      `<button data-action="doc" data-doc="${i}" class="${i===activeDoc?'current':''}" aria-pressed="${i===activeDoc}"><span>${b(ru,zh)}</span>${badge(docStates[r.docs[i]])}</button>`).join('')}</div>
+      <small>${b('Поля заполнены из карточки техники. Жёлтым выделены подставленные данные.','字段来自车辆档案。黄色标记自动填入的数据。')}</small></div>${documentPaper(r)}</div></section></div>`;
+}
+function signature(r) {
+  return JSON.stringify(gaps(r).map(i=>[i.key,i.ru,i.zh,i.expected,i.actual]));
+}
+function receipt(r) {
+  const issues=gaps(r);
+  const extra=issues.filter(i=>i.expected===0);
+  const checked=r.items.filter(i=>i.actual!==null).length;
+  const entry=data.journal.findLast(record=>record.id===r.id);
+  const pending=issues.length && entry?.signature!==signature(r);
+  const [destination,destinationZh]=r.to.split(' / ');
+  return heading(b('Приёмка на СВХ','临时仓库验收'),b(destination||'Склад временного хранения',destinationZh||destination||'临时仓库'),
+    button('open-vehicle','Карточка техники','车辆档案','soft'))+selector('receipt',r)+
+    `<div class="receipt"><section class="phone">
+    <div class="phonehead"><small>${b('Приёмка на СВХ','临时仓库验收')}</small><h2>${esc(r.model)}</h2><small>${b(`Заявка ${r.id}`,`申请 ${r.id}`)}</small></div>
+    <div class="phonebody"><h2>${b(`Чек-лист приёмки · ${checked} из ${r.items.length}`,`验收清单 · ${checked} / ${r.items.length}`)}</h2>
+    ${r.items.slice(0,5).map(i=>`<label class="minirow">${b(i.ru,i.zh)}<input data-actual="${i.key}" type="number" min="0" max="9999" step="1" value="${i.actual??''}" aria-label="${esc(text('Фактически: '+i.ru,'实收：'+i.zh))}"></label>`).join('')}
+    <h3>${b('Фото','照片')}</h3><div class="photos">${r.photos.map(src=>`<img src="${esc(src)}" alt="Фото комплектации / 配置照片">`).join('')}
+    <input class="photoinput" id="photo" type="file" accept="image/*" aria-label="Добавить фото / 添加照片"><label class="photoadd" for="photo" title="Добавить фото / 添加照片">＋</label></div>
+    ${button('reconcile','Сверить с документами','与文件核对','gold')}</div></section>
+    <section class="box" id="reconciliation"><div class="heading"><div><h1>${b(`Сверка комплектации — ${r.id}`,`配置核对 — ${r.id}`)}</h1>
+    <p class="sub">${b('Факт на СВХ и спецификация завода','仓库实收与工厂规格')}</p></div>
+    ${issues.length?badge([`Расхождения: ${issues.length}`,`差异：${issues.length}`,'red']):''}</div>
+    ${extra.length?`<div class="alert" role="alert"><b>!</b><div><strong>${b('Обнаружена незаявленная деталь','发现未申报部件')}</strong><br>${b(
+    `${extra.map(i=>i.ru).join(', ')} — отсутствует в спецификации и упаковочном листе.`,
+    `${extra.map(i=>i.zh).join('、')}未列入规格及装箱单。`)}</div></div>`:''}
+    <div class="tablewrap"><table class="reconcile"><thead><tr>${[['Позиция','项目'],['По спецификации','规格数量'],['Фактически','实收数量'],['Результат','结果']].map(([ru,zh])=>`<th scope="col">${b(ru,zh)}</th>`).join('')}</tr></thead>
+    <tbody>${r.items.slice(0,expanded?r.items.length:6).map(i=>`<tr class="line-${result(i)[2]}"><td>${b(i.ru,i.zh)}</td><td>${i.expected||'—'}</td>
+    <td><input class="qty" data-actual="${i.key}" type="number" min="0" max="9999" step="1" value="${i.actual??''}" aria-label="${esc(text('Фактически: '+i.ru,'实收：'+i.zh))}"></td><td>${badge(result(i))}</td></tr>`).join('')}</tbody></table></div>
+    ${r.items.length>6?`<button class="link" data-action="expand">${expanded?b('Свернуть','收起'):b(`+ ${r.items.length-6} позиций`,`另有 ${r.items.length-6} 项`)}</button>`:''}
+    <div class="actions">${button('clarify','Запросить уточнение у завода','向工厂请求说明','soft',issues.length?'':'disabled')}${button('journal','Записать в журнал расхождений','记录到差异日志','',pending?'':'disabled')}
+    ${button('extra','Добавить фактическую позицию','添加实收项目','plain')}</div>
+    ${entry?`<p class="sub">${entry.signature===signature(r)?b('Расхождения внесены в журнал','差异已登记'):b('Данные изменились после записи в журнал','登记后数据已更改')}</p>`:''}</section></div>`;
+}
+function render() {
+  const view=getRoute();
+  nav(view);
+  main.innerHTML=view==='dashboard'?dashboard():view==='vehicle'?vehicle(current(view)):receipt(current(view));
+}
+function modal(ru,zh,content) {
+  dialog.innerHTML=`<div class="dialoghead"><h2>${b(ru,zh)}</h2><button class="close" type="button" data-action="close" aria-label="Закрыть / 关闭">×</button></div>${content}`;
+  if (!dialog.open) dialog.showModal();
+}
+const input = (name,ru,zh,value='',attrs='') => `<label>${b(ru,zh)}<input name="${name}" value="${esc(value)}" ${attrs}></label>`;
+const submit = (ru,zh) => `<div class="actions"><button type="submit" class="btn">${b(ru,zh)}</button>${button('close','Отмена','取消','plain')}</div>`;
+const vinAttrs = 'required pattern="[A-HJ-NPR-Za-hj-npr-z0-9]{17}" maxlength="17" title="17 символов, без I, O и Q / 17 位，不含 I、O、Q"';
+function createForm() {
+  modal('Новая заявка на перегон','新建转运申请',`<form data-form="new"><div class="formgrid">
+    ${input('model','Модель техники','车辆型号','','required maxlength="100"')}
+    ${input('vin','VIN-код','车辆识别码','',vinAttrs)}
+    ${input('factory','Завод-производитель','制造厂','','required maxlength="150"')}
+    ${input('from','Место отправления','发运地','','required maxlength="150"')}
+    ${input('to','Место назначения','目的地','','required maxlength="150"')}
+    </div>${submit('Создать заявку','创建申请')}</form>`);
+}
+function editForm(r) {
+  const types=[['Седельный тягач','牵引车'],['Самосвал','自卸车'],['Другая техника','其他车辆']];
+  modal('Изменить спецификацию','编辑规格',`<form data-form="edit"><div class="formgrid">
+    ${input('vin','VIN-код','车辆识别码',r.vin,r.vin.length===17&&!r.vin.includes('•')?vinAttrs:'maxlength="17"')}
+    <label>${b('Тип техники','车辆类型')}<select name="type">${types.map(([ru,zh],i)=>`<option value="${i}" ${r.type===ru?'selected':''}>${text(ru,zh)}</option>`).join('')}</select></label>
+    ${input('engine','Двигатель','发动机',r.engine,'maxlength="140"')}
+    ${input('emission','Экологический класс','排放标准',r.emission,'maxlength="60"')}
+    ${input('mass','Масса, кг','重量，公斤',r.mass,'type="number" min="1" max="999999" step="1"')}
+    </div><h3 style="margin-top:12px">${b('Количество по спецификации','规格数量')}</h3>
+    <div class="scroll"><div class="edititems">${r.items.map(i=>`<label for="expected-${i.key}">${b(i.ru,i.zh)}</label>
+    <input id="expected-${i.key}" name="expected-${i.key}" value="${i.expected}" type="number" min="0" max="9999" step="1" required>`).join('')}</div></div>
+    ${submit('Сохранить','保存')}</form>`);
+}
+function clarify(r) {
+  const info=[text(`Заявка ${r.id}`,`申请 ${r.id}`),text(`Модель техники: ${r.model}`,`车辆型号：${r.model}`),'',
+    text('Просим уточнить следующие расхождения.','请说明以下差异。'),...gaps(r).map(i=>{
+      const [ru,zh]=result(i);
+      return text(`• ${i.ru} — ${ru.toLowerCase()}, по спецификации ${i.expected}, фактически ${i.actual}.`,
+        `${i.zh} — ${zh}，规格数量 ${i.expected}，实收数量 ${i.actual}。`);
+    })].join('\n');
+  modal('Сообщение заводу','发送给工厂的消息',`<textarea id="factory-message" rows="9" readonly aria-label="Сообщение заводу / 工厂消息">${esc(info)}</textarea>
+    <div class="actions">${button('copy','Скопировать сообщение','复制消息')}</div>`);
+}
+function invalidate(r) {
+  r.validatedDocs=undefined;
+  r.docs=['draft','draft','draft','waiting'];
+}
+document.addEventListener('click',async event=>{
+  const node=event.target.closest('button');
+  if (node?.dataset.view) {
+    activeDoc=0;
+    expanded=false;
+    go(node.dataset.view,node.dataset.request);
+    return;
+  }
+  const action=node?.dataset.action;
+  if (!action) {
+    const row=event.target.closest('tr[data-id]');
+    if (row) { activeDoc=0; expanded=false; go('vehicle',row.dataset.id); }
+    return;
+  }
+  const view=getRoute();
+  const r=current(view);
+  switch(action) {
+    case 'new': createForm(); return;
+    case 'close': dialog.close(); return;
+    case 'edit': editForm(r); return;
+    case 'clarify': clarify(r); return;
+    case 'doc': activeDoc=Number(node.dataset.doc); break;
+    case 'expand': expanded=!expanded; break;
+    case 'open-vehicle': expanded=false; activeDoc=0; go('vehicle',r.id); return;
+    case 'open-receipt': expanded=false; go('receipt',r.id); return;
+    case 'generate':
+      r.docs=['ready','ready','draft','waiting'];
+      r.validatedDocs=undefined;
+      activeDoc=0;
+      if(save()) notify('CMR и упаковочный лист сформированы. Инвойс и сертификат требуют данных','运单和装箱单已生成。发票和合格证需要补充数据');
+      break;
+    case 'reconcile':
+      document.querySelector('#reconciliation').scrollIntoView({block:'nearest',behavior:'smooth'});
+      notify('Комплектация сверена со спецификацией','已按规格核对配置');
+      return;
+    case 'journal':
+      if (!gaps(r).length) return;
+      data.journal.push({id:r.id,model:r.model,signature:signature(r),items:gaps(r).map(i=>({...i})),createdAt:new Date().toISOString()});
+      if(save()) notify('Расхождения внесены в журнал','差异已登记到日志');
+      break;
+    case 'extra':
+      modal('Фактическая позиция','实收项目',`<form data-form="extra"><div class="formgrid">
+      ${input('ru','Название по-русски','俄文名称','','required maxlength="120"')}
+      ${input('zh','Название по-китайски','中文名称','','required maxlength="120"')}
+      ${input('actual','Количество','数量','1','type="number" min="1" max="9999" step="1" required')}
+      </div>${submit('Добавить','添加')}</form>`);
+      return;
+    case 'copy': {
+      const area=document.querySelector('#factory-message');
+      area.select();
+      try {
+        await navigator.clipboard.writeText(area.value);
+        notify('Сообщение скопировано','消息已复制');
+      } catch {
+        if (document.execCommand('copy')) notify('Сообщение скопировано','消息已复制');
+        else notify('Выделите и скопируйте сообщение','请选择并复制消息');
+      }
+      return;
+    }
+  }
+  render();
+});
+dialog.addEventListener('submit',event=>{
+  event.preventDefault();
+  const values=Object.fromEntries([...new FormData(event.target)].map(([key,value])=>[key,value.trim()]));
+  const required=[...event.target.querySelectorAll('input[required]')].find(field=>!values[field.name]);
+  if (required) {
+    required.setCustomValidity(text('Заполните поле','请填写此字段'));
+    required.reportValidity();
+    required.addEventListener('input',()=>required.setCustomValidity(''),{once:true});
+    return;
+  }
+  const view=getRoute();
+  const r=current(view);
+  switch(event.target.dataset.form) {
+    case 'new': {
+      const number=Math.max(...data.requests.map(req=>Number(req.id.slice(2))))+1;
+      const request={
+        id:'П-'+String(number).padStart(4,'0'), ...values, vin:values.vin.toUpperCase(),
+        stage:0,status:'filling',type:'Другая техника',typeZh:'其他车辆',engine:'',emission:'',mass:'',
+        confirmed:false,docs:['draft','draft','waiting','waiting'],photos:[],
+        items:equipment.map(([ru,zh],i)=>({key:String(i),ru,zh,expected:0,actual:null,checked:false}))
+      };
+      data.requests.unshift(request);
+      dialog.close();
+      activeDoc=0;
+      expanded=false;
+      go('vehicle',request.id);
+      selected.receipt=request.id;
+      if(save()) notify('Заявка и карточка техники созданы','申请和车辆档案已创建');
+      return;
+    }
+    case 'edit': {
+      const types=[['Седельный тягач','牵引车'],['Самосвал','自卸车'],['Другая техника','其他车辆']];
+      Object.assign(r,{vin:values.vin.toUpperCase(),engine:values.engine,emission:values.emission,mass:values.mass});
+      [r.type,r.typeZh]=types[Number(values.type)];
+      r.items.forEach(i=>i.expected=Number(values['expected-'+i.key]));
+      invalidate(r);
+      break;
+    }
+    case 'extra':
+      r.items.unshift({key:'added-'+Date.now(),ru:values.ru,zh:values.zh,actual:Number(values.actual),expected:0,checked:false});
+      break;
+  }
+  dialog.close();
+  save();
+  render();
+});
+main.addEventListener('change',async event=>{
+  const input=event.target;
+  const view=getRoute();
+  const r=current(view);
+  if (input.id==='request-select') {
+    expanded=false;
+    activeDoc=0;
+    go(input.dataset.screen,input.value);
+  } else if(input.dataset.check!==undefined) {
+    r.items.find(i=>i.key===input.dataset.check).checked=input.checked;
+    save();
+  } else if(input.dataset.actual!==undefined) {
+    if (!input.validity.valid) { input.reportValidity(); return; }
+    r.items.find(i=>i.key===input.dataset.actual).actual=input.value===''?null:Number(input.value);
+    save();
+    const inPhone=input.closest('.phone');
+    render();
+    const root=inPhone?main.querySelector('.phone'):main.querySelector('.reconcile');
+    root.querySelector(`[data-actual="${input.dataset.actual}"]`)?.focus({preventScroll:true});
+  } else if(input.id==='photo' && input.files[0]) {
+    const file=input.files[0];
+    if (file.size>2_000_000 || r.photos.length>=3 || !['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)) {
+      notify('До 3 фото PNG, JPEG, WebP или GIF, до 2 МБ каждое','最多 3 张 PNG、JPEG、WebP 或 GIF，每张不超过 2 MB');
+      input.value='';
+      return;
+    }
+    const reader=new FileReader();
+    reader.onload=()=>{r.photos.push(reader.result);save();render();};
+    reader.onerror=()=>notify('Не удалось прочитать фото','无法读取照片');
+    reader.readAsDataURL(file);
+  }
+});
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0);});
+render();
+
+</script>
+</body>
+</html>
